@@ -1,0 +1,458 @@
+<!doctype html>
+<!--
+  ============================================================
+  x-unlock-page · 文件页版模板（解锁后打开同目录的 note.md）
+  ------------------------------------------------------------
+  使用方法：只改下面 CONFIG 配置区里的值，其余代码不用动。
+  改完把 index.html 和 note.md 放在同一目录一起部署即可，缺 note.md 解锁后会 404。
+  ============================================================
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unlock</title>
+<script>
+/* ================= 配置区（只改这里） ================= */
+const CONFIG = {
+  // 你的 X 账号 handle（不带 @），访客要关注的就是这个账号
+  handle: "yourname",
+  // 显示名（账号胶囊和关注按钮旁显示的名字）
+  displayName: "Your Name",
+  // 头像图片链接，留空则自动用首字母圆标
+  avatar: "",
+  // 快速获取链接：访客点「快速获取」跳到的帖子（一般放你发资源的那条帖子）
+  quickPost: "https://x.com/yourname/status/1234567890",
+  // 解锁目标文件：完成两步后打开同目录的这个文件（一般不用改）
+  target: "note.md",
+  // 主标题（前半段 + 强调色后半段）
+  title: "开启",
+  titleAccent: "好礼。",
+  // 副标题说明
+  subtitle: "粘贴帖子链接，在 X 上关注，文件即会打开。",
+  // 风格：wave 浅蓝波浪 / pixel 深色像素 / paper 暖纸 / minimal 极简白
+  theme: "wave",
+  // 默认语言：zh 中文 / en English / es Español / fr Français / hi हिन्दी
+  defaultLang: "zh",
+  // 页脚署名开关（true 显示 Made with x-unlock-page，false 隐藏）
+  showCredit: true,
+};
+/* ================= 配置区结束 ================= */
+document.documentElement.dataset.theme = CONFIG.theme;
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== 主题变量：改 CONFIG.theme 切换 ===== */
+:root{
+  color-scheme:light;
+  --bg:#f7fafd; --card:#ffffff; --card-2:#eef3fa; --line:#d9e2ee;
+  --text:#2d303a; --mute:#565b68;
+  --accent:#35608f; --accent-2:#4f86bd; --ok:#1d6644; --err:#9c2f28;
+  --btn:#2d303a; --btn-2:#575d70; --radius:28px; --radius-s:16px;
+  --shadow:0 18px 44px rgba(53,96,143,.16);
+  --title-font:Archivo,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+html[data-theme="pixel"]{
+  color-scheme:dark;
+  --bg:#0d1b33; --card:#14264a; --card-2:#0f2040; --line:#2a4470;
+  --text:#f2f6ff; --mute:#a9bcd9;
+  --accent:#f5b921; --accent-2:#ffd34d; --ok:#4ade80; --err:#ff8a7a;
+  --btn:#1d3a6e; --btn-2:#2a4d8f; --radius:6px; --radius-s:4px;
+  --shadow:8px 8px 0 rgba(0,0,0,.45);
+}
+html[data-theme="paper"]{
+  --bg:#f6f0e4; --card:#fffaf0; --card-2:#f3ead8; --line:#ddd0b8;
+  --text:#26221c; --mute:#6f6656;
+  --accent:#b03a2a; --accent-2:#c94f3a; --ok:#3d6b35; --err:#a02c20;
+  --btn:#26221c; --btn-2:#453e33; --radius:10px; --radius-s:8px;
+  --shadow:0 14px 34px rgba(90,72,40,.14);
+  --title-font:Georgia,"Songti SC","STSong",serif;
+}
+html[data-theme="minimal"]{
+  --bg:#ffffff; --card:#ffffff; --card-2:#f5f5f5; --line:#e3e3e3;
+  --text:#161616; --mute:#666666;
+  --accent:#161616; --accent-2:#444444; --ok:#1d6644; --err:#b3261e;
+  --btn:#161616; --btn-2:#333333; --radius:14px; --radius-s:10px;
+  --shadow:0 10px 30px rgba(0,0,0,.07);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip;background:var(--bg)}
+body{
+  margin:0;min-height:100dvh;min-height:100svh;display:grid;place-items:center;overflow-x:clip;
+  padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+          max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:var(--bg);color:var(--text);
+  font:500 16px/1.5 Archivo,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+/* wave 装饰：光晕 + 底部波浪 */
+html[data-theme="wave"] body{background:var(--bg) radial-gradient(rgba(17,19,26,.07) 1px,transparent 1.5px) 0 0/22px 22px}
+html[data-theme="wave"] body::before,html[data-theme="wave"] body::after{content:"";position:fixed;z-index:-1;width:340px;height:340px;border-radius:50%;filter:blur(72px);pointer-events:none}
+html[data-theme="wave"] body::before{background:rgba(127,159,189,.34);top:-90px;left:-90px;animation:drift 14s ease-in-out infinite alternate}
+html[data-theme="wave"] body::after{background:rgba(150,190,220,.30);bottom:-110px;right:-70px;animation:drift 18s ease-in-out infinite alternate-reverse}
+html[data-theme="wave"]::after{
+  content:"";position:fixed;left:0;right:0;bottom:0;height:min(34vh,300px);z-index:-1;pointer-events:none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 200' preserveAspectRatio='none'%3E%3Cpath d='M0 90Q175 40 350 90T700 90V200H0z' fill='%23bfe3fb' fill-opacity='.5'/%3E%3Cpath d='M0 90Q175 40 350 90T700 90' fill='none' stroke='white' stroke-opacity='.9' stroke-width='3'/%3E%3C/svg%3E") 0 100%/700px 72% repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 200' preserveAspectRatio='none'%3E%3Cpath d='M0 110Q175 70 350 110T700 110V200H0z' fill='%234f93d0' fill-opacity='.28'/%3E%3C/svg%3E") 0 100%/700px 88% repeat-x,
+    linear-gradient(180deg,transparent,rgba(127,178,224,.30));
+  animation:wave 16s linear infinite;
+}
+@keyframes drift{to{transform:translate(80px,60px) scale(1.15)}}
+@keyframes wave{to{background-position:700px 100%,-700px 100%,0 0}}
+/* pixel 装饰：星点 + 天际线 */
+html[data-theme="pixel"] body{background:var(--bg) radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.6px) 0 0/46px 46px,radial-gradient(rgba(255,255,255,.3) 1px,transparent 1.6px) 23px 31px/64px 64px}
+html[data-theme="pixel"]::after{
+  content:"";position:fixed;left:0;right:0;bottom:0;height:64px;z-index:-1;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(90deg,#081426 0 34px,transparent 34px 52px,#0a1a33 52px 104px,transparent 104px 128px);
+  -webkit-mask:linear-gradient(180deg,transparent,#000 40%);mask:linear-gradient(180deg,transparent,#000 40%);
+}
+html[data-theme="paper"] body{background:var(--bg) radial-gradient(rgba(90,72,40,.08) 1px,transparent 1.5px) 0 0/26px 26px}
+
+/* ===== 布局：左 hero 右卡片，900px 以下堆叠 ===== */
+main{width:min(1020px,100%);display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,470px);gap:clamp(28px,5vw,56px)}
+[hidden]{display:none!important}
+.hero{min-width:0}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.pill{
+  display:inline-flex;align-items:center;gap:9px;min-height:46px;min-width:0;
+  padding:7px 17px 7px 9px;border:1px solid var(--line);border-radius:999px;
+  background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:0 6px 16px rgba(0,0,0,.10);
+  color:var(--text);font-weight:800;text-decoration:none;white-space:nowrap;
+}
+html[data-theme="pixel"] .pill{border-radius:4px;border-width:3px;box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+.pill-av{width:30px;height:30px;flex:none;border-radius:50%;object-fit:cover;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:900;font-size:.95rem}
+html[data-theme="pixel"] .pill-av{border-radius:3px;color:#14264a}
+#lang{
+  flex:none;width:112px;height:46px;padding:0 36px 0 16px;border:1px solid var(--line);border-radius:999px;
+  background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 14px center/12px no-repeat;
+  color:var(--text);font:inherit;font-size:16px;font-weight:700;appearance:none;-webkit-appearance:none;cursor:pointer;
+}
+html[data-theme="pixel"] #lang{border-radius:4px;border-width:3px}
+h1{margin:0 0 14px;font-family:var(--title-font);font-size:clamp(2.7rem,5.4vw,4.3rem);line-height:1.04;letter-spacing:-.02em;font-weight:900}
+h1 #t2{color:var(--accent)}
+html[data-theme="wave"] h1 #t2{background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--accent));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:200%}}
+p{margin:0 0 14px;color:var(--mute)}
+.hero-p{font-size:1.06rem;max-width:42ch}
+ul{list-style:none;margin:22px 0 0;padding:0}
+.hero li{
+  display:flex;align-items:center;gap:12px;margin-top:10px;padding:14px 16px;
+  border:1px solid var(--line);border-radius:var(--radius-s);font-weight:800;
+  background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:0 8px 22px rgba(0,0,0,.07);
+}
+html[data-theme="pixel"] .hero li{border-width:3px;box-shadow:5px 5px 0 rgba(0,0,0,.45)}
+.hero li::before{content:"○";flex:none;width:20px;text-align:center;color:var(--mute)}
+.hero li.done::before{content:"✓";color:var(--ok)}
+.hero li::after{margin-left:auto;color:var(--mute);font-size:.85rem;font-weight:700}
+#l1::after{content:"Step 1"}#l2::after{content:"Step 2"}#l3::after{content:"Unlock"}
+.zh #l1::after{content:"第1步"}.zh #l2::after{content:"第2步"}.zh #l3::after{content:"解锁"}
+
+/* ===== 卡片：三步等高，导航钉底 ===== */
+.card{
+  position:relative;isolation:isolate;overflow:hidden;min-width:0;
+  display:flex;flex-direction:column;min-height:512px;
+  padding:clamp(20px,3.4vw,28px);border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:var(--shadow);
+}
+html[data-theme="pixel"] .card{border:3px solid var(--line)}
+.top{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px;color:var(--mute);font-weight:800}
+.bars{display:flex;gap:8px;margin-bottom:22px}
+.bars i{flex:1;height:5px;border-radius:99px;background:var(--line)}
+.bars i.on{background:var(--accent)}
+html[data-theme="pixel"] .bars i{border-radius:0;height:8px}
+.step{position:relative;display:flex;flex-direction:column;flex:1;min-height:0}
+.step::after{position:absolute;top:-4px;right:0;pointer-events:none;font-size:4.1rem;line-height:1;font-weight:900;color:transparent;-webkit-text-stroke:1.5px var(--line)}
+.step:nth-of-type(3)::after{content:"01"}
+.step:nth-of-type(4)::after{content:"02"}
+.step:nth-of-type(5)::after{content:"03"}
+.ico{width:64px;height:64px;flex:none;padding:17px;margin-bottom:16px;border-radius:20px;background:var(--btn);fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:bob 3s ease-in-out infinite}
+html[data-theme="pixel"] .ico{border-radius:4px;background:var(--accent);stroke:#14264a}
+html[data-theme="paper"] .ico{border-radius:8px}
+.ico.av{padding:0;border:3px solid var(--accent);border-radius:50%;object-fit:cover;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:900;font-size:1.5rem}
+html[data-theme="pixel"] .ico.av{border-radius:4px;color:#14264a}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.step h2{margin:0 0 10px;font-size:1.55rem;line-height:1.25}
+.step h2::before{display:block;width:max-content;max-width:100%;margin-bottom:12px;padding:5px 12px;border-radius:999px;background:var(--card-2);border:1px solid var(--line);color:var(--accent);font-size:.85rem;font-weight:800}
+html[data-theme="pixel"] .step h2::before{border-radius:3px}
+.step:nth-of-type(3) h2::before{content:"Step 1 of 2"}
+.step:nth-of-type(4) h2::before{content:"Step 2 of 2"}
+.step:nth-of-type(5) h2::before{content:"Unlock"}
+.zh .step:nth-of-type(3) h2::before{content:"第 1 步 / 共 2 步"}
+.zh .step:nth-of-type(4) h2::before{content:"第 2 步 / 共 2 步"}
+.zh .step:nth-of-type(5) h2::before{content:"解锁"}
+a.quick{margin-left:4px;color:var(--accent);font-size:.86em;font-weight:800;text-decoration:none;white-space:nowrap;border-bottom:1px dashed var(--accent)}
+
+/* 控件：固定高度，按钮永远是胶囊不是鸡蛋 */
+.row{display:flex;gap:10px}
+input{flex:1;min-width:0;height:52px;padding:0 16px;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--card);color:var(--text);font:inherit;font-size:16px}
+input::placeholder{color:var(--mute);opacity:.75}
+button,.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;
+  min-height:50px;padding:0 22px;border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,var(--btn-2),var(--btn));color:#fff;
+  box-shadow:0 6px 14px rgba(0,0,0,.22);font:inherit;font-weight:800;text-decoration:none;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;user-select:none;
+}
+html[data-theme="pixel"] button,html[data-theme="pixel"] .btn{border-radius:4px;border:3px solid rgba(0,0,0,.55);box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+.blue{color:#fff;background:linear-gradient(180deg,var(--accent-2),var(--accent));box-shadow:0 8px 20px rgba(0,0,0,.25)}
+html[data-theme="pixel"] .blue{color:#14264a}
+#paste{min-height:52px}
+#follow{align-self:flex-start;margin-top:4px}
+#go{width:100%;min-height:76px;margin-top:6px;padding:14px 16px;border-radius:22px;font-size:clamp(1.55rem,5.6vw,2.1rem);font-weight:900;letter-spacing:.02em}
+html[data-theme="pixel"] #go{border-radius:4px}
+button:disabled,.off{opacity:.38;cursor:not-allowed}
+.dim{opacity:.5}
+.note{margin:12px 0 0;min-height:1.5em;font-size:.92rem}
+.note.long{font-size:.88rem}
+.ok{color:var(--ok)}.bad{color:var(--err)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:18px}
+.nav button{min-width:118px}
+.dots{color:var(--accent);letter-spacing:5px;text-align:center}
+#count{margin:14px 0 0;text-align:center;font-size:.95rem}
+#credit{margin:12px 0 0;text-align:center;font-size:.8rem;color:var(--mute)}
+#credit a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button,.btn,.pill,.hero li,input,#lang{transition:transform .22s,box-shadow .22s,opacity .22s}
+@media (hover:hover){button:not(:disabled):hover,.btn:hover,.pill:hover{transform:translateY(-2px)}}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+.hero>*,.card{animation:rise .65s cubic-bezier(.2,.7,.2,1) backwards}
+.hero>:nth-child(2){animation-delay:.08s}
+.hero>:nth-child(3){animation-delay:.16s}
+.hero>:nth-child(4){animation-delay:.24s}
+.card{animation-delay:.12s}
+
+/* ===== 平板 ===== */
+@media (max-width:900px) and (min-height:521px){
+  main{grid-template-columns:minmax(0,600px);justify-content:center;gap:22px}
+  .hero-top{margin-bottom:14px}
+  h1{font-size:clamp(2.4rem,7vw,3.2rem);margin-bottom:10px}
+  .hero ul{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  .hero li{margin-top:0;padding:12px;gap:8px;font-size:.88rem;white-space:nowrap}
+  .hero li::before{width:14px}
+  .hero li::after{display:none}
+  .card{min-height:508px}
+}
+/* ===== 手机 ===== */
+@media (max-width:640px){
+  body{place-items:start center;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+  main{gap:14px}
+  .hero-top{margin-bottom:12px}
+  .pill{max-width:calc(100% - 124px);overflow:hidden;text-overflow:ellipsis}
+  h1{font-size:clamp(2.05rem,9.5vw,2.55rem);margin-bottom:8px}
+  .hero-p{font-size:1rem;margin-bottom:0}
+  .hero ul{display:none}
+  .card{min-height:468px;padding:20px;border-radius:24px}
+  html[data-theme="pixel"] .card{border-radius:6px}
+  .bars{margin-bottom:16px}
+  .ico{width:54px;height:54px;padding:14px;margin-bottom:12px}
+  .step::after{font-size:3.5rem}
+  .step h2{font-size:1.42rem}
+  .nav button{min-width:106px;padding:0 16px}
+  #go{min-height:64px}
+}
+@media (max-width:360px){
+  .pill{font-size:.92rem;padding-right:13px}
+  #lang{padding-left:12px}
+  .row{gap:8px}
+  #paste{padding:0 16px}
+  .nav button{min-width:94px}
+  .dots{letter-spacing:3px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  body{place-items:start center}
+  h1{font-size:2.1rem}
+  .hero li{padding:10px 14px}
+  .card{min-height:0}
+  .ico{width:50px;height:50px;padding:13px;margin-bottom:10px}
+  .step::after{font-size:3rem}
+}
+/* 矮窗口：X 内置浏览器 / 键盘弹起时紧凑布局 */
+@media (max-width:640px) and (max-height:700px){
+  body{padding-top:10px;padding-bottom:14px}
+  main{gap:10px}
+  .hero-top{margin-bottom:8px}
+  .pill,#lang{min-height:42px;height:42px}
+  h1{font-size:1.85rem;margin-bottom:4px}
+  .hero-p{display:none}
+  .card{min-height:446px;padding:16px 18px}
+  .top{margin-bottom:8px}
+  .bars{margin-bottom:10px}
+  .ico{width:42px;height:42px;padding:11px;margin-bottom:9px;border-radius:15px}
+  .step::after{font-size:2.9rem}
+  .step h2{font-size:1.3rem;margin-bottom:8px}
+  .step h2::before{margin-bottom:9px;padding:4px 11px}
+  .note{margin-top:9px}
+  .note.long{font-size:.8rem;line-height:1.45}
+  .nav{padding-top:10px}
+  #count{margin-top:10px}
+  #go{min-height:54px}
+}
+@media (max-width:640px) and (min-height:761px){body{place-items:center}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="hero">
+<div class="hero-top">
+<a class="pill" id="pill" target="_blank" rel="noopener"><span class="pill-av" id="pillAv"></span><span id="pillName"></span></a>
+<select id="lang" aria-label="Language"><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="hi">हिन्दी</option><option value="zh">中文</option></select>
+</div>
+<h1><span id="t1"></span> <span id="t2"></span></h1>
+<p class="hero-p" id="subtitle"></p>
+<ul><li id="l1"></li><li id="l2"></li><li id="l3"></li></ul>
+</div>
+<div class="card">
+<div class="top"><span id="howto"></span><span id="pos">1 / 3</span></div>
+<div class="bars"><i></i><i></i><i></i></div>
+<div class="step">
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>
+<h2 data-i18n="pasteTitle"></h2>
+<p><span data-i18n="pasteHint"></span> <a class="quick" id="quick" target="_blank" rel="noopener"></a></p>
+<div class="row"><input id="url" type="url" aria-label="X post link" placeholder="https://x.com/…/status/…"><button id="paste" type="button" class="blue" data-i18n="paste"></button></div>
+<p class="note" id="n1" role="status"></p>
+</div>
+<div class="step" hidden>
+<span class="ico av" id="stepAv"></span>
+<h2 id="followTitle"></h2>
+<p data-i18n="followHint"></p>
+<a class="btn blue" id="follow" target="_blank" rel="noopener" data-i18n="followBtn"></a>
+<p class="note" id="n2" role="status"></p>
+</div>
+<div class="step" hidden>
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8-1"/></svg>
+<h2 data-i18n="openTitle"></h2>
+<p id="n3" role="status"></p>
+<a class="btn blue off" id="go" target="_blank" rel="noopener" aria-disabled="true" data-i18n="openBtn"></a>
+</div>
+<div class="nav"><button id="back" type="button"></button><span class="dots" id="dots" aria-hidden="true"></span><button id="next" type="button"></button></div>
+<p id="count"></p>
+<p id="credit" hidden>Made with <a href="https://github.com/iiiiiiiiiiiiiKK/x-unlock-page" target="_blank" rel="noopener">x-unlock-page</a></p>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const NAME=CONFIG.displayName, HANDLE=CONFIG.handle;
+const profile="https://x.com/"+HANDLE;
+/* 五种语言文案，{name} 会替换成配置里的显示名 */
+const L={
+en:{pasteTitle:"Paste a post link",pasteHint:"Copy the link of any post on X.",quick:"[Get one]",paste:"Paste",followTitle:"Follow {name}",followHint:"Tap the button, follow on X, then come back.",followBtn:"Follow on X",openTitle:"Open your file",openBtn:"Open file",howto:"How it works",back:"← Back",next:"Next →",l1:"Paste a post link",l2:"Follow {name}",l3:"Open the link",accepted:"Post link accepted",opened:"Profile opened",unlocked:"Unlocked. Tap the button below. Please don't unfollow — I share useful stuff regularly. ❤️",count:"{n} of 2 steps done",badLink:"Paste a link to an X post, like x.com/username/status/123",needLink:"Paste an X post link first, like x.com/username/status/123",goFollow:"Follow {name} on X, then come back to this page.",tooFast:"You came back too fast. Do the step first, then return.",waitMore:"Give it a few more seconds, then tap Next.",tapFollow:"Tap Follow on X first",step1First:"First paste an X post link in step 1.",step2First:"Now tap Follow on X in step 2.",longPress:"Long-press the box and tap Paste."},
+es:{pasteTitle:"Pega un enlace",pasteHint:"Copia el enlace de cualquier publicación en X.",quick:"[Obtener]",paste:"Pegar",followTitle:"Sigue a {name}",followHint:"Toca el botón, sigue en X y vuelve.",followBtn:"Seguir en X",openTitle:"Abre tu enlace",openBtn:"Abrir enlace",howto:"Cómo funciona",back:"← Atrás",next:"Siguiente →",l1:"Pega un enlace",l2:"Sigue a {name}",l3:"Abre el enlace",accepted:"Enlace aceptado",opened:"Perfil abierto",unlocked:"Desbloqueado. Toca el botón. No me dejes de seguir, compartiré contenido útil a menudo. ❤️",count:"{n} de 2 pasos",badLink:"Pega un enlace a una publicación en X.",needLink:"Pega primero un enlace a una publicación en X.",goFollow:"Sigue a {name} en X y vuelve.",tooFast:"Volviste demasiado rápido. Haz el paso primero.",waitMore:"Espera unos segundos y toca Siguiente.",tapFollow:"Toca Seguir en X primero",step1First:"Pega primero un enlace en el paso 1.",step2First:"Ahora toca Seguir en X en el paso 2.",longPress:"Mantén pulsado el cuadro y toca Pegar."},
+fr:{pasteTitle:"Collez un lien",pasteHint:"Copiez le lien de n'importe quel post sur X.",quick:"[Obtenir]",paste:"Coller",followTitle:"Suivez {name}",followHint:"Touchez le bouton, suivez sur X, puis revenez.",followBtn:"Suivre sur X",openTitle:"Ouvrez votre lien",openBtn:"Ouvrir le lien",howto:"Comment ça marche",back:"← Retour",next:"Suivant →",l1:"Collez un lien",l2:"Suivez {name}",l3:"Ouvrez le lien",accepted:"Lien accepté",opened:"Profil ouvert",unlocked:"Débloqué. Touchez le bouton. Ne vous désabonnez pas, je partage régulièrement du contenu utile. ❤️",count:"{n} étapes sur 2",badLink:"Collez un lien vers un post X.",needLink:"Collez d'abord un lien vers un post X.",goFollow:"Suivez {name} sur X puis revenez.",tooFast:"Revenu trop vite. Faites l'étape d'abord.",waitMore:"Attendez quelques secondes puis touchez Suivant.",tapFollow:"Touchez Suivre sur X d'abord",step1First:"Collez d'abord un lien à l'étape 1.",step2First:"Touchez Suivre sur X à l'étape 2.",longPress:"Appuyez longuement sur le champ et touchez Coller."},
+hi:{pasteTitle:"पोस्ट लिंक पेस्ट करें",pasteHint:"X की किसी भी पोस्ट की लिंक कॉपी करें।",quick:"[लिंक लें]",paste:"पेस्ट",followTitle:"{name} को फ़ॉलो करें",followHint:"बटन दबाएँ, फ़ॉलो करें और वापस आएँ।",followBtn:"X पर फ़ॉलो करें",openTitle:"अपना लिंक खोलें",openBtn:"लिंक खोलें",howto:"यह कैसे काम करता है",back:"← पीछे",next:"आगे →",l1:"पोस्ट लिंक पेस्ट करें",l2:"{name} को फ़ॉलो करें",l3:"लिंक खोलें",accepted:"लिंक स्वीकार हुआ",opened:"प्रोफ़ाइल खुली",unlocked:"अनलॉक हो गया। नीचे बटन दबाएँ। कृपया अनफ़ॉलो न करें, मैं नियमित रूप से उपयोगी जानकारी साझा करता हूँ। ❤️",count:"{n} / 2 चरण पूरे",badLink:"X पोस्ट का लिंक पेस्ट करें।",needLink:"पहले X पोस्ट का लिंक पेस्ट करें।",goFollow:"{name} को फ़ॉलो करें और वापस आएँ।",tooFast:"बहुत जल्दी वापस आ गए। पहले कदम पूरा करें।",waitMore:"कुछ सेकंड रुकें फिर आगे दबाएँ।",tapFollow:"पहले X पर फ़ॉलो करें",step1First:"पहले चरण 1 में लिंक पेस्ट करें।",step2First:"अब चरण 2 में फ़ॉलो करें।",longPress:"बॉक्स को दबाकर रखें और पेस्ट दबाएँ।"},
+zh:{pasteTitle:"粘贴帖子链接",pasteHint:"复制 X 上任意帖子的链接。",quick:"[快速获取]",paste:"粘贴",followTitle:"关注 {name}",followHint:"点按钮去 X 关注，然后返回本页。",followBtn:"在 X 上关注",openTitle:"打开你的文件",openBtn:"打开文件",howto:"玩法说明",back:"← 返回",next:"下一步 →",l1:"粘贴帖子链接",l2:"关注 {name}",l3:"打开链接",accepted:"链接已识别",opened:"主页已打开",unlocked:"已解锁，点下方按钮。请勿取消关注，我会定期分享干货！您的关注非常重要❤️",count:"{n} / 2 步已完成",badLink:"请粘贴 X 帖子链接，如 x.com/username/status/123",needLink:"请先粘贴 X 帖子链接，如 x.com/username/status/123",goFollow:"在 X 关注 {name} 后返回本页。",tooFast:"返回太快了，请先完成操作再回来。",waitMore:"再等几秒，然后点下一步。",tapFollow:"请先在 X 上关注",step1First:"请先在步骤 1 粘贴帖子链接。",step2First:"现在在步骤 2 关注 X。",longPress:"长按输入框，点「粘贴」即可。"}
+};
+let lang=L[CONFIG.defaultLang]?CONFIG.defaultLang:"zh";
+const T=(k,n)=>((L[lang]||L.en)[k]||k).replace("{name}",NAME).replace("{n}",n??"");
+/* 状态存储：localStorage / sessionStorage / window.name 三重兜底（X 内置浏览器友好） */
+const st={set(k,v){v=String(v);try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}try{let o;try{o=JSON.parse(name)||{}}catch(e){o={}}o[k]=v;name=JSON.stringify(o)}catch(e){}},
+get(k){try{const v=localStorage.getItem(k);if(v!=null)return v}catch(e){}try{const v=sessionStorage.getItem(k);if(v!=null)return v}catch(e){}try{const v=JSON.parse(name)[k];if(v!=null)return v}catch(e){}return null}};
+const KEY="xunlock:"+HANDLE;
+const re=/^(https?:\/\/)?(www\.|mobile\.)?(x|twitter)\.com\/(?:\w+\/){1,2}status\/\d+([\/?#]\S*)?$/i;
+let a=false,b=false,i=0,ft=0,away=false;
+/* 把配置填进页面 */
+document.title=CONFIG.title+CONFIG.titleAccent+" | "+NAME;
+$("t1").textContent=CONFIG.title;$("t2").textContent=CONFIG.titleAccent;
+$("subtitle").textContent=CONFIG.subtitle;
+$("pill").href=profile;$("pillName").textContent="@"+HANDLE;
+$("follow").href=profile;$("quick").href=CONFIG.quickPost;
+if(CONFIG.showCredit)$("credit").hidden=false;
+const initial=(NAME||HANDLE||"?").trim().charAt(0).toUpperCase();
+for(const el of [$("pillAv"),$("stepAv")]){
+  if(CONFIG.avatar){const img=document.createElement("img");img.src=CONFIG.avatar;img.alt="";img.className=el.className;img.style.objectFit="cover";el.replaceWith(img)}
+  else el.textContent=initial;
+}
+function applyLang(){
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=T(el.dataset.i18n));
+  $("howto").textContent=T("howto");$("back").textContent=T("back");$("next").textContent=T("next");
+  $("l1").textContent=T("l1");$("l2").textContent=T("l2");$("l3").textContent=T("l3");
+  $("followTitle").textContent=T("followTitle");$("quick").textContent=T("quick");
+  document.body.classList.toggle("zh",lang==="zh");
+  document.documentElement.lang=lang==="zh"?"zh-CN":lang;
+  $("lang").value=lang;
+  check();if(b)say($("n2"),"opened","ok");
+}
+$("lang").onchange=e=>{lang=e.target.value;applyLang()};
+function say(el,key,cls){el.textContent=T(key);el.className="note "+(cls||"")}
+function update(){
+  const open=a&&b,go=$("go");
+  go.classList.toggle("off",!open);
+  go.setAttribute("aria-disabled",!open);
+  if(open)go.href=CONFIG.target;else go.removeAttribute("href");
+  $("l1").classList.toggle("done",a);$("l2").classList.toggle("done",b);$("l3").classList.toggle("done",open);
+  gate();$("count").textContent=T("count",a+b);
+  if(open){const n=$("n3");n.textContent=T("unlocked");n.className="note ok long"}
+  else{$("n3").textContent=T("count",a+b);$("n3").className="note"}
+}
+function check(){
+  const v=$("url").value.trim();
+  a=re.test(v);
+  if(!v)say($("n1"),"");else say($("n1"),a?"accepted":"badLink",a?"ok":"bad");
+  update();
+}
+/* 输入识别：input / change / paste 三通道，长按粘贴不触发 input 也能认 */
+$("url").addEventListener("input",check);
+$("url").addEventListener("change",check);
+$("url").addEventListener("paste",()=>setTimeout(check,50));
+$("paste").onclick=async()=>{
+  try{$("url").value=await navigator.clipboard.readText();check()}
+  catch(e){$("url").focus();try{$("url").select()}catch(_){}say($("n1"),"longPress")}
+};
+const save=()=>{try{st.set(KEY,JSON.stringify([$("url").value,b]))}catch(e){}};
+$("url").addEventListener("input",save);$("url").addEventListener("change",save);
+$("paste").addEventListener("click",()=>setTimeout(save,500));
+/* 关注检测：点开主页后离开页面，停留足够久再回来视为完成 */
+const mark=()=>{b=true;say($("n2"),"opened","ok");save();update()};
+$("follow").onclick=()=>{ft=Date.now();away=false;try{st.set(KEY+":fp",ft)}catch(e){}say($("n2"),"goFollow");save()};
+const ret=()=>{
+  if(!ft)return;
+  if(document.hidden){away=true;return}
+  if(!away)return;
+  if(Date.now()-ft>=6000){mark();ft=0}
+  else{say($("n2"),"tooFast","bad");away=false}
+};
+["visibilitychange","focus","pageshow"].forEach(n=>addEventListener(n,ret));
+addEventListener("blur",()=>{if(ft)away=true});
+function show(){
+  document.querySelectorAll(".step").forEach((e,n)=>e.hidden=n!==i);
+  document.querySelectorAll(".bars i").forEach((e,n)=>e.classList.toggle("on",n<=i));
+  $("pos").textContent=(i+1)+" / 3";$("dots").textContent=["●○○","○●○","○○●"][i];
+  $("back").disabled=i===0;gate();st.set(KEY+":step",i);
+}
+function gate(){$("next").classList.toggle("dim",i===0?!a:i===1?!b:!(a&&b))}
+$("back").onclick=()=>{i--;show()};
+$("next").onclick=()=>{
+  if(i===0){check();if(!a){say($("n1"),"needLink","bad");return}}
+  if(i===1&&!b){
+    if(ft&&Date.now()-ft>=8000){mark();ft=0}
+    else{say($("n2"),ft?"waitMore":"tapFollow","bad");return}
+  }
+  if(i===2){$("go").click();return}
+  i++;show();
+};
+$("go").onclick=e=>{
+  if(a&&b)return;
+  e.preventDefault();
+  say($("n3"),!a?"step1First":"step2First","bad");
+};
+/* 键盘弹起时把输入框滚到可见区 */
+const ensureVisible=()=>{const el=$("url");if(document.activeElement!==el)return;const vv=window.visualViewport,vh=vv?vv.height:innerHeight,r=el.getBoundingClientRect();if(r.bottom>vh-90||r.top<8)el.scrollIntoView({block:"center",behavior:"smooth"})};
+$("url").addEventListener("focus",()=>setTimeout(ensureVisible,280));
+$("url").addEventListener("click",()=>setTimeout(ensureVisible,280));
+addEventListener("resize",ensureVisible);
+if(window.visualViewport)window.visualViewport.addEventListener("resize",ensureVisible);
+/* 恢复上次进度 */
+try{
+  const s=JSON.parse(st.get(KEY));
+  if(s){$("url").value=s[0]||"";b=!!s[1]}
+  const fp=+st.get(KEY+":fp");
+  if(fp&&Date.now()-fp>=6000)b=true;
+}catch(e){}
+applyLang();
+i=Math.min(+st.get(KEY+":step")||0,a?(b?2:1):0);
+show();update();
+</script>
+</body>
+</html>
