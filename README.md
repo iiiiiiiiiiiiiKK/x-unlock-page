@@ -6,6 +6,8 @@
 
 作者 / Author: [@oAdam新新](https://x.com/0xkillcoin)
 
+**在线演示 / Live demo: https://x-unlock-page-demo.vercel.app**（链接版，浅蓝波浪风格，解锁后跳作者主页）
+
 ![浅蓝波浪 wave](preview/link-wave.png) ![深色像素 pixel](preview/link-pixel.png) ![暖纸 paper](preview/link-paper.png) ![极简白 minimal](preview/link-minimal.png)
 
 ## 原理 / How it works
